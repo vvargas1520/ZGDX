@@ -1,0 +1,1091 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ZGDX</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout: una columna centrada con cabecera fija de cuenta; cinco pantallas que se reemplazan (entrada, inicio, juego, podio, administración). Respuestas en 2x2 con color y forma propios. */
+:root {
+  --bg: #1b1245;
+  --surface: #2b1f66;
+  --surface-2: #3a2a82;
+  --fg: #f6f4ff;
+  --muted: #bdb6e6;
+  --accent: #ffd23f;
+  --on-accent: #2a1f00;
+  --red: #d62f3a;
+  --blue: #2b64d6;
+  --yellow: #f2b705;
+  --on-yellow: #2a1f00;
+  --green: #23863f;
+  --good: #6ee79a;
+  --bad: #ff8088;
+  --display: 'Baloo 2', 'Trebuchet MS', system-ui, sans-serif;
+  --body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px 36px;
+  min-height: 100%;
+}
+.app { max-width: 720px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; line-height: 1.05; }
+p { margin: 0; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* Cabecera */
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 2px solid var(--surface); }
+.brand { background: none; border: 0; padding: 0; color: var(--fg); font: 800 1.35rem var(--display); cursor: pointer; }
+.who { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; min-width: 0; }
+.whoname { font-weight: 800; background: var(--surface); padding: 4px 12px; border-radius: 999px; max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link { background: none; border: 0; padding: 4px 0; color: var(--muted); font: 800 .95rem var(--body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link:hover { color: var(--fg); }
+.banner { background: var(--surface-2); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-weight: 700; }
+
+/* Botones y campos */
+.btn {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.25rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 28px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .32);
+}
+.btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0, 0, 0, .32); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.ghost { background: var(--surface-2); color: var(--fg); }
+.btn.small { font-size: 1.05rem; padding: 8px 20px; }
+.mini { font: 800 .85rem var(--body); background: var(--surface-2); color: var(--fg); border: 0; border-radius: 8px; padding: 6px 11px; cursor: pointer; }
+.mini:disabled { opacity: .4; cursor: default; }
+.mini.danger { color: var(--bad); }
+.in {
+  font: 700 1.05rem var(--body);
+  background: var(--surface);
+  color: var(--fg);
+  border: 2px solid var(--surface-2);
+  border-radius: 10px;
+  padding: 10px 12px;
+  width: 100%;
+  min-width: 0;
+}
+textarea.in { resize: vertical; }
+.in::placeholder { color: var(--muted); opacity: .8; }
+label { font-weight: 800; font-size: .9rem; }
+.hint { color: var(--muted); font-size: .85rem; }
+.err { color: var(--bad); font-weight: 800; }
+.small { color: var(--muted); font-size: .85rem; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.tab { font: 800 .95rem var(--body); background: var(--surface); color: var(--muted); border: 2px solid transparent; border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+.tab.on { background: var(--surface-2); color: var(--fg); border-color: var(--accent); }
+
+/* Entrada */
+.start { display: flex; flex-direction: column; gap: 20px; padding-top: 2vh; }
+.eyebrow { text-transform: uppercase; letter-spacing: .14em; font-weight: 800; font-size: .8rem; color: var(--muted); }
+.start h1 { font-size: clamp(3rem, 14vw, 5.2rem); font-weight: 800; }
+.tiles { display: flex; gap: 10px; }
+.tile { width: 46px; height: 46px; border-radius: 8px; display: grid; place-items: center; color: #fff; box-shadow: 0 3px 0 rgba(0, 0, 0, .3); }
+.tile[data-c="red"] { background: var(--red); }
+.tile[data-c="blue"] { background: var(--blue); }
+.tile[data-c="yellow"] { background: var(--yellow); color: var(--on-yellow); }
+.tile[data-c="green"] { background: var(--green); }
+.lead { max-width: 46ch; color: var(--muted); font-size: 1.05rem; }
+.authbox { display: flex; flex-direction: column; gap: 12px; max-width: 420px; }
+.form { display: flex; flex-direction: column; gap: 8px; }
+
+/* Inicio: actividades */
+.home h2 { font-size: clamp(2rem, 8vw, 2.8rem); font-weight: 800; margin: 4px 0 16px; overflow-wrap: anywhere; }
+.qlist { display: grid; gap: 12px; }
+.qcard { background: var(--surface); border-radius: 12px; padding: 16px 18px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.qinfo { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 4px; }
+.qinfo h3 { font-size: 1.45rem; font-weight: 800; overflow-wrap: anywhere; }
+.meta { color: var(--muted); font-size: .9rem; font-weight: 700; }
+
+/* Juego */
+.hud { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.progress { font-weight: 800; color: var(--muted); }
+.pill { background: var(--surface); border-radius: 999px; padding: 6px 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pill b { font-family: var(--display); font-size: 1.15rem; color: var(--accent); margin-left: 6px; }
+.timer { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.timer .num { font-family: var(--display); font-weight: 800; font-size: 1.9rem; width: 2.4ch; text-align: center; font-variant-numeric: tabular-nums; }
+.track { flex: 1; min-width: 0; height: 14px; border-radius: 99px; background: var(--surface); overflow: hidden; }
+.fill { height: 100%; background: var(--accent); transform-origin: left center; transition: transform .1s linear; }
+.timer.low .fill { background: var(--bad); }
+.timer.low .num { color: var(--bad); }
+.question { background: var(--surface); border-radius: 12px; padding: 22px 20px; margin-bottom: 14px; min-height: 120px; display: flex; align-items: center; }
+.question h2 { font-size: clamp(1.4rem, 5.2vw, 2rem); font-weight: 800; overflow-wrap: anywhere; }
+.answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ans {
+  min-height: 96px;
+  min-width: 0;
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  font: 800 1.05rem/1.2 var(--body);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .3);
+}
+.ans:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0, 0, 0, .3); }
+.ans:disabled { cursor: default; }
+.ans[data-c="red"] { background: var(--red); }
+.ans[data-c="blue"] { background: var(--blue); }
+.ans[data-c="yellow"] { background: var(--yellow); color: var(--on-yellow); }
+.ans[data-c="green"] { background: var(--green); }
+.ans .shape { flex: none; display: grid; place-items: center; }
+.ans .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ans .mark { flex: none; font-size: 1.6rem; font-family: var(--display); font-weight: 800; }
+.ans.dim { opacity: .38; }
+.ans.correct { outline: 4px solid var(--good); outline-offset: 2px; }
+.ans.wrong { outline: 4px solid var(--bad); outline-offset: 2px; }
+.feedback { margin-top: 16px; background: var(--surface); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; }
+.feedback h3 { font-size: 1.7rem; font-weight: 800; }
+.feedback.ok h3 { color: var(--good); }
+.feedback.no h3 { color: var(--bad); }
+.feedback .pts { font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.feedback .why { color: var(--muted); overflow-wrap: anywhere; }
+.feedback .btn { align-self: flex-start; margin-top: 6px; }
+
+/* Podio */
+.end { display: flex; flex-direction: column; gap: 22px; }
+.end h2 { font-size: clamp(2.2rem, 9vw, 3.2rem); font-weight: 800; overflow-wrap: anywhere; }
+.podium { display: flex; align-items: flex-end; justify-content: center; gap: 10px; padding-top: 6px; }
+.step { flex: 1; min-width: 0; max-width: 200px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.step .pname { font-weight: 800; max-width: 100%; overflow-wrap: anywhere; }
+.step .pscore { font-family: var(--display); font-weight: 800; font-size: 1.2rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+.step .block { width: 100%; background: var(--surface-2); border-radius: 10px 10px 0 0; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 2.2rem; }
+.step[data-p="1"] .block { height: 150px; background: var(--yellow); color: var(--on-yellow); }
+.step[data-p="2"] .block { height: 110px; }
+.step[data-p="3"] .block { height: 80px; }
+.step.me .pname::after { content: " (tú)"; color: var(--accent); }
+.rank-note { text-align: center; font-weight: 800; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { background: var(--surface); border-radius: 10px; padding: 12px; text-align: center; min-width: 0; }
+.stat b { display: block; font-family: var(--display); font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: .85rem; font-weight: 700; }
+
+/* Administración */
+.admin h2 { font-size: clamp(2rem, 8vw, 2.8rem); font-weight: 800; margin: 4px 0 16px; }
+.alist { display: grid; gap: 10px; margin-top: 14px; }
+.arow { background: var(--surface); border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.arow .qinfo { min-width: 160px; }
+.arow .qinfo h3 { font-size: 1.2rem; }
+.confirm { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 800; }
+.editor { display: flex; flex-direction: column; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.qedit { background: var(--surface); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.qhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.qact { display: flex; gap: 6px; }
+.optrow { display: flex; align-items: center; gap: 8px; }
+.optrow input[type="radio"] { accent-color: var(--accent); width: 22px; height: 22px; flex: none; margin: 0; }
+.dot { flex: none; width: 14px; height: 14px; border-radius: 3px; }
+.dot[data-c="red"] { background: var(--red); }
+.dot[data-c="blue"] { background: var(--blue); }
+.dot[data-c="yellow"] { background: var(--yellow); }
+.dot[data-c="green"] { background: var(--green); }
+
+/* Pantalla de entrada estilo tarjeta sobre fondo morado */
+body.authview { background: linear-gradient(135deg, #7a1fd6 0%, #5311b8 50%, #2c0a6e 100%); background-attachment: fixed; }
+body.authview::before { content: ""; position: fixed; width: 90vmin; height: 90vmin; right: -25vmin; top: -20vmin; border-radius: 50%; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.14), rgba(255,255,255,0) 70%); pointer-events: none; }
+#s-auth.start { align-items: center; justify-content: center; min-height: 82vh; text-align: center; gap: 28px; padding-top: 0; position: relative; }
+#s-auth .logo { font-size: clamp(3rem, 14vw, 5rem); font-weight: 800; color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.25); }
+#s-auth .authbox { width: 100%; max-width: 400px; background: #fff; color: #222; border-radius: 6px; padding: 16px; gap: 12px; text-align: left; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+#s-auth .tabs { margin-bottom: 0; }
+#s-auth .tab { flex: 1; text-align: center; background: #eee; color: #555; border-radius: 6px; }
+#s-auth .tab.on { background: #333; color: #fff; border-color: #333; }
+#s-auth label { color: #333; text-align: left; }
+#s-auth .in { background: #fff; color: #222; border: 1px solid #ccc; border-radius: 4px; text-align: center; }
+#s-auth .in::placeholder { color: #777; }
+#s-auth .hint { color: #555; text-align: left; }
+#s-auth .err { color: #c62828; }
+#s-auth .btn { background: #333; color: #fff; border-radius: 4px; width: 100%; font-size: 1.1rem; padding: 12px; box-shadow: 0 4px 0 rgba(0,0,0,.45); }
+#s-auth .btn.ghost { background: #eee; color: #333; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
+#s-auth .small { color: #666; text-align: center; }
+@media (max-width: 420px) {
+  .ans { font-size: .98rem; padding: 10px; gap: 8px; }
+  .stat b { font-size: 1.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fill { transition: none; }
+}
+</style>
+
+<div class="app">
+  <header id="top" class="top">
+    <button id="brand" class="brand" type="button">ZGDX</button>
+    <div class="who">
+      <span id="whoName" class="whoname" hidden></span>
+      <a id="backLink" class="link" href="#" hidden>← Ir al juego</a>
+      <button id="adminBtn" class="link" type="button" hidden>Administrar</button>
+      <button id="logoutBtn" class="link" type="button" hidden>Salir</button>
+    </div>
+  </header>
+  <p id="banner" class="banner" role="status" hidden></p>
+
+  <section id="s-auth" class="start">
+    <h1 class="logo">ZGDX</h1>
+    <div class="authbox">
+      <div id="authTabs" class="tabs" role="tablist">
+        <button id="tabLogin" class="tab on" type="button" role="tab" aria-selected="true">Entrar</button>
+        <button id="tabReg" class="tab" type="button" role="tab" aria-selected="false">Crear cuenta</button>
+      </div>
+      <form id="authForm" class="form">
+        <label for="user">Usuario</label>
+        <input id="user" class="in" type="text" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false">
+        <div id="emailWrap" class="form" hidden>
+          <label for="email">Correo</label>
+          <input id="email" class="in" type="email" maxlength="80" autocomplete="email" autocapitalize="none" spellcheck="false">
+        </div>
+        <label for="pass">Contraseña</label>
+        <input id="pass" class="in" type="password" maxlength="64" autocomplete="current-password">
+        <div id="pass2Wrap" class="form" hidden>
+          <label for="pass2">Repite la contraseña</label>
+          <input id="pass2" class="in" type="password" maxlength="64" autocomplete="new-password">
+        </div>
+        <p id="authHint" class="hint"></p>
+        <p id="authErr" class="err" role="alert" hidden></p>
+        <button id="authBtn" class="btn" type="submit">Entrar</button>
+      </form>
+      <button id="guestBtn" class="btn ghost" type="button" hidden>Entrar como invitado</button>
+    </div>
+  </section>
+
+  <section id="s-home" class="home" hidden>
+    <p class="eyebrow">Actividades</p>
+    <h2 id="homeTitle">Hola</h2>
+    <div id="quizList" class="qlist"></div>
+  </section>
+
+  <section id="s-game" hidden>
+    <div class="hud">
+      <span id="progress" class="progress"></span>
+      <span class="pill">Puntos<b id="score">0</b></span>
+      <button id="quitBtn" class="link" type="button">Abandonar</button>
+    </div>
+    <div id="timer" class="timer">
+      <span id="timeNum" class="num">20</span>
+      <div class="track"><div id="barFill" class="fill"></div></div>
+    </div>
+    <div class="question"><h2 id="qtext"></h2></div>
+    <div id="answers" class="answers"></div>
+    <div id="feedback" class="feedback" role="status" aria-live="polite" hidden>
+      <h3 id="fbTitle"></h3>
+      <p id="fbPts" class="pts"></p>
+      <p id="fbWhy" class="why"></p>
+      <button id="nextBtn" class="btn" type="button">Siguiente</button>
+    </div>
+  </section>
+
+  <section id="s-end" class="end" hidden>
+    <div>
+      <p id="endQuiz" class="eyebrow"></p>
+      <h2 id="endTitle">Podio</h2>
+    </div>
+    <div id="podium" class="podium"></div>
+    <p id="rankNote" class="rank-note" hidden></p>
+    <div class="stats">
+      <div class="stat"><b id="stScore">0</b><span>puntos</span></div>
+      <div class="stat"><b id="stHits">0</b><span>aciertos</span></div>
+      <div class="stat"><b id="stStreak">0</b><span>mejor racha</span></div>
+    </div>
+    <p id="saveNote" class="small" hidden></p>
+    <div class="row">
+      <button id="againBtn" class="btn" type="button">Jugar otra vez</button>
+      <button id="homeBtn" class="btn ghost" type="button">Más actividades</button>
+    </div>
+  </section>
+
+  <section id="s-admin" class="admin" hidden>
+    <p class="eyebrow">Panel del administrador</p>
+    <h2>Administrar</h2>
+    <div id="aTabs" class="tabs">
+      <button id="aTabQ" class="tab on" type="button">Actividades</button>
+      <button id="aTabP" class="tab" type="button">Jugadores</button>
+    </div>
+    <div id="adminBody"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var ITER = 120000;
+  var COLORS = ['red', 'blue', 'yellow', 'green'];
+  var SHAPES = [
+    '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3 22 21H2z" fill="currentColor"/></svg>',
+    '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12z" fill="currentColor"/></svg>',
+    '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg>',
+    '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="3" y="3" width="18" height="18" fill="currentColor"/></svg>'
+  ];
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function sget(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function sset(k, v) {
+    try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {}
+  }
+  function shuffle(a) {
+    var b = a.slice();
+    for (var i = b.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = b[i]; b[i] = b[j]; b[j] = t;
+    }
+    return b;
+  }
+  function msgFor(e) {
+    var c = e && e.code;
+    if (c === 'invalid_argument') return 'No tienes permiso para guardar datos. Pide al administrador acceso de Colaborador.';
+    if (c === 'quota_exceeded') return 'La base de datos está llena. Avisa al administrador.';
+    if (c === 'unavailable' || c === 'resource_exhausted') return 'No hay conexión con el servidor. Inténtalo de nuevo en unos segundos.';
+    return 'Ocurrió un error. Inténtalo otra vez.';
+  }
+
+  var adminPage = location.hash === '#admin';
+  var db = null, userCap = null, isAdmin = false, canWrite = null;
+  var quizzes = [], players = [], emails = {}, loadedQ = false;
+  var session = null, guest = false, view = 'auth';
+  var tabId = 't' + Math.random().toString(36).slice(2, 10);
+  var screens = { auth: $('s-auth'), home: $('s-home'), game: $('s-game'), end: $('s-end'), admin: $('s-admin') };
+  var bannerTimer = null;
+
+  /* ---------- Pantallas y cabecera ---------- */
+  function banner(text, ms) {
+    var b = $('banner');
+    clearTimeout(bannerTimer);
+    b.hidden = !text;
+    b.textContent = text || '';
+    if (text && ms) bannerTimer = setTimeout(function () { b.hidden = true; }, ms);
+  }
+  function updateChrome() {
+    var logged = !adminPage && (!!session || guest);
+    $('whoName').hidden = !logged;
+    $('whoName').textContent = session ? session.name : 'Invitado';
+    $('logoutBtn').hidden = !logged;
+    $('logoutBtn').textContent = session ? 'Salir' : 'Entrar';
+    $('adminBtn').hidden = true;
+    $('backLink').hidden = !adminPage;
+    $('brand').textContent = adminPage ? 'ZGDX · Administración' : 'ZGDX';
+  }
+  function showView(name) {
+    view = name;
+    for (var k in screens) screens[k].hidden = (k !== name);
+    $('top').hidden = (name === 'game' || name === 'auth');
+    document.body.classList.toggle('authview', name === 'auth');
+    updateChrome();
+    window.scrollTo(0, 0);
+  }
+  function goHome() {
+    if (adminPage) return;
+    if (session || guest) { showView('home'); renderHome(); } else { showView('auth'); }
+  }
+
+  /* ---------- Cuentas ---------- */
+  var authMode = 'login', busy = false;
+  function setAuthMode(mode) {
+    authMode = mode;
+    $('tabLogin').classList.toggle('on', mode === 'login');
+    $('tabReg').classList.toggle('on', mode === 'reg');
+    $('tabLogin').setAttribute('aria-selected', String(mode === 'login'));
+    $('tabReg').setAttribute('aria-selected', String(mode === 'reg'));
+    $('pass2Wrap').hidden = (mode !== 'reg');
+    $('emailWrap').hidden = (mode !== 'reg');
+    $('authBtn').textContent = mode === 'reg' ? 'Crear cuenta' : 'Entrar';
+    $('pass').autocomplete = mode === 'reg' ? 'new-password' : 'current-password';
+    $('authHint').textContent = mode === 'reg'
+      ? 'Usuario de 3 a 16 caracteres: letras sin tilde, números, guion, guion bajo o punto. Contraseña de mínimo 4 caracteres. No uses una contraseña que tengas en otros sitios.'
+      : '';
+    authError('');
+  }
+  function authError(t) {
+    $('authErr').hidden = !t;
+    $('authErr').textContent = t || '';
+  }
+  function b64e(u8) { var s = ''; for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); }
+  function b64d(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  async function hashPw(pw, saltB64, iter) {
+    var key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+    var bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: b64d(saltB64), iterations: iter, hash: 'SHA-256' }, key, 256);
+    return b64e(new Uint8Array(bits));
+  }
+  function needCrypto() {
+    if (!(window.crypto && crypto.subtle)) throw 'Este navegador no permite manejar contraseñas.';
+  }
+
+  async function doRegister(name, pw, pw2, email) {
+    if (!db) throw 'Sin conexión con el servidor.';
+    needCrypto();
+    if (!/^[A-Za-z0-9_.-]{3,16}$/.test(name)) throw 'El usuario debe tener de 3 a 16 caracteres: letras sin tilde, números, _ . o -';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw 'Escribe un correo válido.';
+    if (pw.length < 4) throw 'La contraseña debe tener al menos 4 caracteres.';
+    if (pw !== pw2) throw 'Las dos contraseñas no coinciden.';
+    var key = name.toLowerCase();
+    var credRef = db.doc('creds/' + key), plRef = db.doc('players/' + key);
+    var lease = await credRef.acquire({ holder: tabId, ttlMs: 8000 });
+    if (!lease.acquired) throw 'Alguien está creando ese usuario en este momento. Inténtalo de nuevo.';
+    if ((await plRef.get()).exists) throw 'Ese usuario ya existe. Elige otro o entra con tu contraseña.';
+    var salt = b64e(crypto.getRandomValues(new Uint8Array(16)));
+    var hash = await hashPw(pw, salt, ITER);
+    await credRef.set({ salt: salt, iter: ITER, hash: hash });
+    await plRef.set({ name: name, createdAt: Date.now(), games: 0, points: 0, scores: {} });
+    try {
+      var uid = userCap ? await userCap.id() : null;
+      if (uid) {
+        var eref = db.doc('emails/' + uid), es = await eref.get();
+        var em = (es.exists && es.data().emails) || {};
+        em[key] = email;
+        await eref.set({ emails: em });
+      }
+    } catch (e) {}
+    session = { key: key, name: name };
+  }
+
+  async function doLogin(name, pw) {
+    if (!db) throw 'Sin conexión con el servidor.';
+    needCrypto();
+    var bad = 'Usuario o contraseña incorrectos.';
+    if (!name || !pw) throw 'Escribe tu usuario y tu contraseña.';
+    var key = name.toLowerCase();
+    if (!/^[a-z0-9_.-]{3,16}$/.test(key)) throw bad;
+    var cs = await db.doc('creds/' + key).get();
+    var ps = await db.doc('players/' + key).get();
+    if (!cs.exists || !ps.exists) throw bad;
+    var c = cs.data();
+    var h = await hashPw(pw, c.salt, c.iter);
+    if (h !== c.hash) throw bad;
+    session = { key: key, name: ps.data().name || key };
+  }
+
+  function enterHome() {
+    guest = false;
+    sset('qr-session', session.key);
+    showView('home');
+    renderHome();
+  }
+  function logout() {
+    session = null; guest = false;
+    sset('qr-session', null);
+    showView('auth');
+  }
+
+  /* ---------- Datos en vivo ---------- */
+  function board(qid) {
+    return players.filter(function (p) { return p.scores && p.scores[qid] && p.scores[qid].best > 0; })
+      .map(function (p) { return { key: p.id, name: p.name || p.id, best: p.scores[qid].best }; })
+      .sort(function (a, b) { return b.best - a.best; });
+  }
+  function subscribe() {
+    var timer = setTimeout(function () {
+      if (!loadedQ) banner('Todavía no se pueden cargar las actividades. Revisa tu conexión.');
+    }, 10000);
+    db.collection('quizzes').onSnapshot(function (snap) {
+      quizzes = snap.docs.map(function (d) { var o = Object.assign({}, d.data()); o.id = d.id; return o; })
+        .sort(function (a, b) { return (a.pos || 0) - (b.pos || 0); });
+      loadedQ = true;
+      clearTimeout(timer);
+      if (!snap.metadata.fromCache) banner('');
+      if (view === 'home') renderHome();
+      if (view === 'admin' && !draft) renderAdmin();
+    }, function () { clearTimeout(timer); banner('No se pudieron cargar las actividades.'); });
+    db.collection('players').onSnapshot(function (snap) {
+      players = snap.docs.map(function (d) { var o = Object.assign({}, d.data()); o.id = d.id; return o; });
+      if (view === 'home') renderHome();
+      if (view === 'end') renderPodium();
+      if (view === 'admin' && !draft) renderAdmin();
+    }, function () {});
+  }
+
+  function openAdminPage() {
+    if (!isAdmin) {
+      $('aTabs').hidden = true;
+      $('adminBody').textContent = '';
+      $('adminBody').append(el('p', 'lead', 'Esta página es solo para administradores. Abre el enlace con la cuenta de Claude que administra ZGDX.'));
+      showView('admin');
+      return;
+    }
+    $('aTabs').hidden = false;
+    draft = null; confirmId = null;
+    showView('admin');
+    renderAdmin();
+  }
+
+  async function init() {
+    if (adminPage) {
+      showView('admin');
+      $('aTabs').hidden = true;
+      $('adminBody').textContent = '';
+      $('adminBody').append(el('p', 'lead', 'Comprobando acceso…'));
+    }
+    var cap = window.claude && window.claude.use;
+    if (!cap) { noDb('Abre esta página desde Claude para ver las actividades y guardar cuentas.'); return; }
+    try { userCap = await window.claude.use('user'); } catch (e) { userCap = null; }
+    try { db = await window.claude.use('db'); } catch (e) { db = null; }
+    if (userCap) {
+      try { isAdmin = await userCap.canEdit(); } catch (e) { isAdmin = false; }
+      try { canWrite = await userCap.can('data.write'); } catch (e) { canWrite = null; }
+    }
+    updateChrome();
+    if (!db) { noDb('Para ver las actividades y guardar cuentas, abre esta página con tu sesión de Claude.'); return; }
+    if (canWrite === false) {
+      $('authTabs').hidden = true;
+      $('authForm').hidden = true;
+      $('guestBtn').hidden = false;
+      banner('Tu acceso es de solo lectura: puedes jugar, pero tu puntaje no se guarda. Para tener cuenta, pide al administrador acceso de Colaborador.');
+    }
+    subscribe();
+    if (isAdmin) {
+      db.collection('emails').onSnapshot(function (snap) {
+        emails = {};
+        snap.docs.forEach(function (d) { var m = (d.data() || {}).emails || {}; for (var k2 in m) emails[k2] = m[k2]; });
+        if (view === 'admin' && !draft) renderAdmin();
+      }, function () {});
+    }
+    if (adminPage) { openAdminPage(); return; }
+    var k = sget('qr-session');
+    if (k && canWrite !== false) {
+      try {
+        var s = await db.doc('players/' + k).get();
+        if (s.exists) { session = { key: k, name: s.data().name || k }; enterHome(); }
+      } catch (e) {}
+    }
+  }
+  function noDb(text) {
+    banner(text);
+    if (adminPage) { $('adminBody').textContent = ''; $('adminBody').append(el('p', 'lead', 'No se pudo abrir la administración.')); }
+    $('authTabs').hidden = true;
+    $('authForm').hidden = true;
+    $('guestBtn').hidden = true;
+  }
+
+  /* ---------- Inicio ---------- */
+  function renderHome() {
+    $('homeTitle').textContent = session ? 'Hola, ' + session.name : 'Hola, invitado';
+    var box = $('quizList');
+    box.textContent = '';
+    if (!quizzes.length) {
+      box.append(el('p', 'lead', loadedQ
+        ? 'Todavía no hay actividades.' + (isAdmin ? ' Crea la primera en Administrar.' : ' Vuelve en un rato.')
+        : 'Cargando actividades…'));
+      return;
+    }
+    var mine = session ? players.filter(function (p) { return p.id === session.key; })[0] : null;
+    quizzes.forEach(function (qz) {
+      var n = validQuestions(qz).length;
+      var card = el('div', 'qcard');
+      var info = el('div', 'qinfo');
+      info.append(el('h3', null, qz.title || 'Sin título'));
+      info.append(el('p', 'meta', n + ' preguntas · ' + (qz.timeLimit || 20) + ' s cada una'));
+      var extra = [];
+      if (mine && mine.scores && mine.scores[qz.id]) extra.push('Tu mejor: ' + mine.scores[qz.id].best);
+      var lb = board(qz.id);
+      if (lb.length) extra.push('Líder: ' + lb[0].name + ' (' + lb[0].best + ')');
+      if (extra.length) info.append(el('p', 'meta', extra.join(' · ')));
+      var b = el('button', 'btn', 'Jugar');
+      b.type = 'button';
+      b.disabled = n === 0;
+      b.addEventListener('click', function () { startQuiz(qz); });
+      card.append(info, b);
+      box.append(card);
+    });
+  }
+  function validQuestions(qz) {
+    return (qz.questions || []).filter(function (q) {
+      return q && q.q && Array.isArray(q.options) && q.options.length >= 2 && typeof q.answer === 'number' && q.options[q.answer];
+    });
+  }
+
+  /* ---------- Juego ---------- */
+  var cur = null, TIME = 20, order = [], opts = [], idx = 0, score = 0, streak = 0, bestStreak = 0, hits = 0;
+  var locked = true, t0 = 0, timer = null, lastBest = 0, saveState = '';
+
+  function startQuiz(qz) {
+    cur = qz;
+    TIME = qz.timeLimit || 20;
+    order = shuffle(validQuestions(qz));
+    if (!order.length) return;
+    idx = 0; score = 0; streak = 0; bestStreak = 0; hits = 0;
+    $('score').textContent = '0';
+    showView('game');
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    var q = order[idx];
+    opts = q.options.map(function (t, i) { return { text: t, correct: i === q.answer }; });
+    if (opts.length > 2) opts = shuffle(opts);
+    $('progress').textContent = 'Pregunta ' + (idx + 1) + ' de ' + order.length;
+    $('qtext').textContent = q.q;
+    $('feedback').hidden = true;
+    var box = $('answers');
+    box.textContent = '';
+    opts.forEach(function (o, i) {
+      var b = el('button', 'ans');
+      b.type = 'button';
+      b.dataset.c = COLORS[i];
+      var shape = el('span', 'shape');
+      shape.innerHTML = SHAPES[i];
+      var mark = el('span', 'mark');
+      mark.setAttribute('aria-hidden', 'true');
+      b.append(shape, el('span', 'txt', o.text), mark);
+      b.addEventListener('click', function () { pick(i); });
+      box.append(b);
+    });
+    locked = false;
+    startTimer();
+  }
+
+  function startTimer() {
+    stopTimer();
+    t0 = performance.now();
+    tick();
+    timer = setInterval(tick, 100);
+  }
+  function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+  function tick() {
+    var left = Math.max(0, TIME - (performance.now() - t0) / 1000);
+    $('timeNum').textContent = Math.ceil(left);
+    $('barFill').style.transform = 'scaleX(' + (left / TIME) + ')';
+    $('timer').classList.toggle('low', left <= 5);
+    if (left <= 0 && !locked) timeout();
+  }
+
+  function pick(i) {
+    if (locked) return;
+    locked = true;
+    stopTimer();
+    var elapsed = Math.min(TIME, (performance.now() - t0) / 1000);
+    var ok = opts[i].correct;
+    var gained = 0, bonus = 0;
+    if (ok) {
+      streak++;
+      bestStreak = Math.max(bestStreak, streak);
+      hits++;
+      gained = Math.round(1000 * (1 - (elapsed / TIME) / 2));
+      bonus = streak >= 3 ? Math.min(streak - 2, 4) * 100 : 0;
+      score += gained + bonus;
+    } else {
+      streak = 0;
+    }
+    reveal(i, ok, gained, bonus, false);
+  }
+  function timeout() {
+    if (locked) return;
+    locked = true;
+    stopTimer();
+    streak = 0;
+    reveal(-1, false, 0, 0, true);
+  }
+
+  function reveal(chosen, ok, gained, bonus, timedOut) {
+    var buttons = $('answers').children;
+    var correctText = '';
+    for (var j = 0; j < buttons.length; j++) {
+      var b = buttons[j];
+      b.disabled = true;
+      var mark = b.querySelector('.mark');
+      if (opts[j].correct) {
+        b.classList.add('correct');
+        mark.textContent = '✓';
+        correctText = opts[j].text;
+      } else if (j === chosen) {
+        b.classList.add('wrong');
+        mark.textContent = '✗';
+      } else {
+        b.classList.add('dim');
+      }
+    }
+    $('score').textContent = String(score);
+    var fb = $('feedback');
+    fb.className = 'feedback ' + (ok ? 'ok' : 'no');
+    $('fbTitle').textContent = ok ? '¡Correcto!' : (timedOut ? 'Se acabó el tiempo' : 'Incorrecto');
+    $('fbPts').textContent = ok
+      ? '+' + gained + ' puntos' + (bonus ? ' · racha de ' + streak + ': +' + bonus : '')
+      : 'Respuesta: ' + correctText;
+    $('fbWhy').textContent = order[idx].why || '';
+    $('fbWhy').hidden = !order[idx].why;
+    $('nextBtn').textContent = idx + 1 >= order.length ? 'Ver podio' : 'Siguiente';
+    fb.hidden = false;
+    $('nextBtn').focus();
+  }
+
+  function next() {
+    idx++;
+    if (idx >= order.length) endGame(); else loadQuestion();
+  }
+  function quit() {
+    stopTimer();
+    locked = true;
+    goHome();
+  }
+
+  async function saveResult() {
+    var ref = db.doc('players/' + session.key);
+    var snap = await ref.get();
+    if (!snap.exists) throw { code: 'invalid_argument' };
+    var d = snap.data();
+    var prev = (d.scores && d.scores[cur.id]) || {};
+    var entry = { best: Math.max(prev.best || 0, score), plays: (prev.plays || 0) + 1, last: score, hits: hits, at: Date.now() };
+    var upd = { games: (d.games || 0) + 1, points: (d.points || 0) + score, scores: {} };
+    upd.scores[cur.id] = entry;
+    await ref.update(upd);
+    lastBest = entry.best;
+  }
+
+  async function endGame() {
+    stopTimer();
+    saveState = '';
+    lastBest = 0;
+    showView('end');
+    $('endQuiz').textContent = cur.title || '';
+    $('stScore').textContent = String(score);
+    $('stHits').textContent = hits + '/' + order.length;
+    $('stStreak').textContent = String(bestStreak);
+    $('endTitle').textContent = 'Guardando…';
+    if (session && db) {
+      try { await saveResult(); saveState = 'ok'; } catch (e) { saveState = 'error:' + msgFor(e); }
+    }
+    renderPodium();
+  }
+
+  function renderPodium() {
+    var lb = board(cur.id);
+    var meKey = session ? session.key : null;
+    if (meKey && saveState === 'ok') {
+      var i = -1;
+      lb.forEach(function (x, n) { if (x.key === meKey) i = n; });
+      if (i < 0) lb.push({ key: meKey, name: session.name, best: lastBest });
+      else if (lb[i].best < lastBest) lb[i].best = lastBest;
+      lb.sort(function (a, b) { return b.best - a.best; });
+    }
+    var rank = 0;
+    lb.forEach(function (x, n) { if (x.key === meKey) rank = n + 1; });
+
+    $('endTitle').textContent = rank === 1 ? '¡Primer lugar, ' + session.name + '!' : (session ? 'Actividad terminada' : 'Terminaste');
+    var pod = $('podium');
+    pod.textContent = '';
+    var order3 = lb.length >= 3 ? [1, 0, 2] : (lb.length === 2 ? [1, 0] : [0]);
+    order3.forEach(function (n) {
+      var p = lb[n];
+      var s = el('div', 'step' + (p.key === meKey ? ' me' : ''));
+      s.dataset.p = String(n + 1);
+      s.append(el('span', 'pname', p.name), el('span', 'pscore', String(p.best)), el('div', 'block', String(n + 1)));
+      pod.append(s);
+    });
+    pod.hidden = lb.length === 0;
+
+    var note = $('rankNote');
+    if (!session) {
+      var spot = lb.filter(function (x) { return x.best > score; }).length + 1;
+      note.hidden = false;
+      note.textContent = 'Con ' + score + ' puntos quedarías en el puesto ' + spot + '. Crea una cuenta para guardar tu puntaje.';
+    } else if (rank > 3) {
+      note.hidden = false;
+      note.textContent = 'Vas en el puesto ' + rank + ' con tu mejor puntaje de ' + lastBest + '.';
+    } else {
+      note.hidden = true;
+    }
+    var sn = $('saveNote');
+    if (saveState === 'ok') { sn.hidden = false; sn.textContent = 'Puntaje guardado en tu cuenta.'; }
+    else if (saveState.indexOf('error:') === 0) { sn.hidden = false; sn.textContent = 'No se pudo guardar tu puntaje. ' + saveState.slice(6); }
+    else { sn.hidden = true; }
+  }
+
+  /* ---------- Administración ---------- */
+  var aTab = 'q', draft = null, confirmId = null, saving = false;
+  var TIMES = [10, 15, 20, 30, 45, 60];
+
+  function blankQ() { return { q: '', opts: ['', '', '', ''], correct: 0, why: '' }; }
+  function blankDraft() { return { id: null, title: '', timeLimit: 20, pos: null, questions: [blankQ()] }; }
+  function draftFrom(qz) {
+    return {
+      id: qz.id, title: qz.title || '', timeLimit: qz.timeLimit || 20, pos: qz.pos || null,
+      questions: (qz.questions || []).map(function (q) {
+        var o = (q.options || []).slice(0, 4);
+        while (o.length < 4) o.push('');
+        return { q: q.q || '', opts: o, correct: typeof q.answer === 'number' ? q.answer : 0, why: q.why || '' };
+      })
+    };
+  }
+  function newId() { return 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+
+  function renderAdmin() {
+    if (!isAdmin) return;
+    $('aTabQ').classList.toggle('on', aTab === 'q');
+    $('aTabP').classList.toggle('on', aTab === 'p');
+    var body = $('adminBody');
+    body.textContent = '';
+    if (!isAdmin) { body.append(el('p', 'lead', 'Solo el administrador puede entrar aquí.')); return; }
+    if (draft) { renderEditor(body); return; }
+    if (aTab === 'q') renderAdminQuizzes(body); else renderAdminPlayers(body);
+  }
+
+  function renderAdminQuizzes(body) {
+    var nb = el('button', 'btn', 'Nueva actividad');
+    nb.type = 'button';
+    nb.addEventListener('click', function () { draft = blankDraft(); renderAdmin(); window.scrollTo(0, 0); });
+    body.append(nb);
+    var list = el('div', 'alist');
+    if (!quizzes.length) list.append(el('p', 'lead', loadedQ ? 'Aún no hay actividades. Crea la primera.' : 'Cargando…'));
+    quizzes.forEach(function (qz) {
+      var row = el('div', 'arow');
+      var info = el('div', 'qinfo');
+      info.append(el('h3', null, qz.title || 'Sin título'));
+      info.append(el('p', 'meta', (qz.questions || []).length + ' preguntas · ' + (qz.timeLimit || 20) + ' s'));
+      row.append(info);
+      if (confirmId === qz.id) {
+        var c = el('div', 'confirm');
+        c.append(el('span', null, '¿Eliminar?'));
+        var yes = el('button', 'mini danger', 'Sí, eliminar'); yes.type = 'button';
+        yes.addEventListener('click', async function () {
+          try { await db.doc('quizzes/' + qz.id).delete(); banner('Actividad eliminada.', 3000); }
+          catch (e) { banner(msgFor(e)); }
+          confirmId = null; renderAdmin();
+        });
+        var no = el('button', 'mini', 'Cancelar'); no.type = 'button';
+        no.addEventListener('click', function () { confirmId = null; renderAdmin(); });
+        c.append(yes, no);
+        row.append(c);
+      } else {
+        var ed = el('button', 'mini', 'Editar'); ed.type = 'button';
+        ed.addEventListener('click', function () { draft = draftFrom(qz); renderAdmin(); window.scrollTo(0, 0); });
+        var del = el('button', 'mini danger', 'Eliminar'); del.type = 'button';
+        del.addEventListener('click', function () { confirmId = qz.id; renderAdmin(); });
+        row.append(ed, del);
+      }
+      list.append(row);
+    });
+    body.append(list);
+  }
+
+  function renderAdminPlayers(body) {
+    body.append(el('p', 'small', 'Si eliminas una cuenta, la persona puede volver a registrarse con otra contraseña.'));
+    var list = el('div', 'alist');
+    var sorted = players.slice().sort(function (a, b) { return String(a.name || a.id).localeCompare(String(b.name || b.id)); });
+    if (!sorted.length) list.append(el('p', 'lead', 'Todavía no hay jugadores registrados.'));
+    sorted.forEach(function (p) {
+      var row = el('div', 'arow');
+      var info = el('div', 'qinfo');
+      info.append(el('h3', null, p.name || p.id));
+      info.append(el('p', 'meta', (p.games || 0) + ' partidas · ' + (p.points || 0) + ' puntos en total'));
+      if (emails[p.id]) info.append(el('p', 'meta', 'Correo: ' + emails[p.id]));
+      row.append(info);
+      if (confirmId === p.id) {
+        var c = el('div', 'confirm');
+        c.append(el('span', null, '¿Eliminar cuenta?'));
+        var yes = el('button', 'mini danger', 'Sí, eliminar'); yes.type = 'button';
+        yes.addEventListener('click', async function () {
+          try {
+            await db.doc('players/' + p.id).delete();
+            await db.doc('creds/' + p.id).delete();
+            try { await db.doc('emails/' + p.id).delete(); } catch (e2) {}
+            banner('Cuenta eliminada.', 3000);
+          } catch (e) { banner(msgFor(e)); }
+          confirmId = null; renderAdmin();
+        });
+        var no = el('button', 'mini', 'Cancelar'); no.type = 'button';
+        no.addEventListener('click', function () { confirmId = null; renderAdmin(); });
+        c.append(yes, no);
+        row.append(c);
+      } else {
+        var del = el('button', 'mini danger', 'Eliminar cuenta'); del.type = 'button';
+        del.addEventListener('click', function () { confirmId = p.id; renderAdmin(); });
+        row.append(del);
+      }
+      list.append(row);
+    });
+    body.append(list);
+  }
+
+  function renderEditor(body) {
+    var wrap = el('div', 'editor');
+
+    var f1 = el('div', 'field');
+    var l1 = el('label', null, 'Nombre de la actividad'); l1.htmlFor = 'e-title';
+    var t = el('input', 'in'); t.id = 'e-title'; t.type = 'text'; t.maxLength = 60; t.value = draft.title;
+    t.placeholder = 'Por ejemplo: Ciencias naturales';
+    t.addEventListener('input', function () { draft.title = t.value; });
+    f1.append(l1, t);
+
+    var f2 = el('div', 'field');
+    var l2 = el('label', null, 'Segundos por pregunta'); l2.htmlFor = 'e-time';
+    var sel = el('select', 'in'); sel.id = 'e-time';
+    TIMES.forEach(function (n) {
+      var o = el('option', null, String(n)); o.value = String(n);
+      if (n === draft.timeLimit) o.selected = true;
+      sel.append(o);
+    });
+    sel.addEventListener('change', function () { draft.timeLimit = parseInt(sel.value, 10); });
+    f2.append(l2, sel);
+
+    var qs = el('div', 'alist');
+    draft.questions.forEach(function (q, i) { qs.append(questionCard(q, i)); });
+
+    var add = el('button', 'btn ghost small', 'Agregar pregunta'); add.type = 'button';
+    add.addEventListener('click', function () { draft.questions.push(blankQ()); renderAdmin(); });
+
+    var err = el('p', 'err'); err.id = 'e-err'; err.setAttribute('role', 'alert'); err.hidden = true;
+
+    var actions = el('div', 'row');
+    var save = el('button', 'btn', 'Guardar actividad'); save.type = 'button';
+    save.addEventListener('click', function () { saveDraft(save, err); });
+    var cancel = el('button', 'btn ghost', 'Cancelar'); cancel.type = 'button';
+    cancel.addEventListener('click', function () { draft = null; renderAdmin(); });
+    actions.append(save, cancel);
+
+    wrap.append(f1, f2, qs, add, err, actions);
+    body.append(wrap);
+  }
+
+  function questionCard(q, i) {
+    var c = el('div', 'qedit');
+    var head = el('div', 'qhead');
+    head.append(el('strong', null, 'Pregunta ' + (i + 1)));
+    var act = el('div', 'qact');
+    var up = el('button', 'mini', '↑'); up.type = 'button'; up.title = 'Subir'; up.disabled = i === 0;
+    up.addEventListener('click', function () { var a = draft.questions; var x = a[i - 1]; a[i - 1] = a[i]; a[i] = x; renderAdmin(); });
+    var dn = el('button', 'mini', '↓'); dn.type = 'button'; dn.title = 'Bajar'; dn.disabled = i === draft.questions.length - 1;
+    dn.addEventListener('click', function () { var a = draft.questions; var x = a[i + 1]; a[i + 1] = a[i]; a[i] = x; renderAdmin(); });
+    var rm = el('button', 'mini danger', '✕'); rm.type = 'button'; rm.title = 'Quitar pregunta'; rm.disabled = draft.questions.length === 1;
+    rm.addEventListener('click', function () { draft.questions.splice(i, 1); renderAdmin(); });
+    act.append(up, dn, rm);
+    head.append(act);
+    c.append(head);
+
+    var ta = el('textarea', 'in'); ta.id = 'e-q-' + i; ta.rows = 2; ta.maxLength = 300; ta.value = q.q;
+    ta.placeholder = 'Escribe la pregunta';
+    ta.setAttribute('aria-label', 'Pregunta ' + (i + 1));
+    ta.addEventListener('input', function () { q.q = ta.value; });
+    c.append(ta);
+
+    for (var j = 0; j < 4; j++) {
+      (function (j) {
+        var row = el('div', 'optrow');
+        var r = el('input'); r.type = 'radio'; r.name = 'e-c-' + i; r.id = 'e-c-' + i + '-' + j; r.checked = q.correct === j;
+        r.setAttribute('aria-label', 'Marcar la opción ' + (j + 1) + ' como correcta');
+        r.addEventListener('change', function () { if (r.checked) q.correct = j; });
+        var dot = el('span', 'dot'); dot.dataset.c = COLORS[j];
+        var inp = el('input', 'in'); inp.id = 'e-o-' + i + '-' + j; inp.type = 'text'; inp.maxLength = 100; inp.value = q.opts[j];
+        inp.placeholder = 'Opción ' + (j + 1) + (j >= 2 ? ' (opcional)' : '');
+        inp.setAttribute('aria-label', 'Opción ' + (j + 1) + ' de la pregunta ' + (i + 1));
+        inp.addEventListener('input', function () { q.opts[j] = inp.value; });
+        row.append(r, dot, inp);
+        c.append(row);
+      })(j);
+    }
+    c.append(el('p', 'hint', 'Marca con el círculo la respuesta correcta. Deja vacías las opciones que no uses (mínimo 2).'));
+
+    var w = el('input', 'in'); w.id = 'e-w-' + i; w.type = 'text'; w.maxLength = 200; w.value = q.why;
+    w.placeholder = 'Explicación que se muestra al responder (opcional)';
+    w.setAttribute('aria-label', 'Explicación de la pregunta ' + (i + 1));
+    w.addEventListener('input', function () { q.why = w.value; });
+    c.append(w);
+    return c;
+  }
+
+  async function saveDraft(btn, err) {
+    if (saving) return;
+    var problems = [];
+    var title = draft.title.trim();
+    if (!title) problems.push('Escribe el nombre de la actividad.');
+    var out = [];
+    draft.questions.forEach(function (q, i) {
+      var text = q.q.trim();
+      var options = [], answer = -1;
+      q.opts.forEach(function (o, j) {
+        if (o.trim()) { options.push(o.trim()); if (j === q.correct) answer = options.length - 1; }
+      });
+      if (!text) problems.push('Pregunta ' + (i + 1) + ': falta el texto.');
+      else if (options.length < 2) problems.push('Pregunta ' + (i + 1) + ': escribe al menos 2 opciones.');
+      else if (answer < 0) problems.push('Pregunta ' + (i + 1) + ': la respuesta correcta está en una opción vacía.');
+      out.push({ q: text, options: options, answer: answer, why: q.why.trim() });
+    });
+    if (problems.length) { err.hidden = false; err.textContent = problems.slice(0, 3).join(' '); return; }
+    err.hidden = true;
+    saving = true; btn.disabled = true;
+    try {
+      var id = draft.id || newId();
+      await db.doc('quizzes/' + id).set({
+        title: title, timeLimit: draft.timeLimit, pos: draft.pos || Date.now(), questions: out, updatedAt: Date.now()
+      });
+      draft = null;
+      banner('Actividad guardada.', 3000);
+      renderAdmin();
+      window.scrollTo(0, 0);
+    } catch (e) {
+      err.hidden = false;
+      err.textContent = e && e.code === 'invalid_argument' ? 'No tienes permiso de administrador para guardar actividades.' : msgFor(e);
+    } finally {
+      saving = false; btn.disabled = false;
+    }
+  }
+
+  /* ---------- Eventos ---------- */
+  $('tabLogin').addEventListener('click', function () { setAuthMode('login'); });
+  $('tabReg').addEventListener('click', function () { setAuthMode('reg'); });
+  $('authForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (busy) return;
+    busy = true; $('authBtn').disabled = true; authError('');
+    try {
+      var name = $('user').value.trim(), pw = $('pass').value;
+      if (authMode === 'reg') await doRegister(name, pw, $('pass2').value, $('email').value.trim()); else await doLogin(name, pw);
+      $('pass').value = ''; $('pass2').value = '';
+      enterHome();
+    } catch (err) {
+      authError(typeof err === 'string' ? err : msgFor(err));
+    } finally {
+      busy = false; $('authBtn').disabled = false;
+    }
+  });
+  $('guestBtn').addEventListener('click', function () { guest = true; showView('home'); renderHome(); });
+  $('logoutBtn').addEventListener('click', logout);
+  $('brand').addEventListener('click', goHome);
+  $('adminBtn').addEventListener('click', function () { draft = null; confirmId = null; showView('admin'); renderAdmin(); });
+  $('aTabQ').addEventListener('click', function () { aTab = 'q'; draft = null; confirmId = null; renderAdmin(); });
+  $('aTabP').addEventListener('click', function () { aTab = 'p'; draft = null; confirmId = null; renderAdmin(); });
+  $('nextBtn').addEventListener('click', next);
+  $('quitBtn').addEventListener('click', quit);
+  $('againBtn').addEventListener('click', function () { startQuiz(cur); });
+  $('homeBtn').addEventListener('click', goHome);
+  document.addEventListener('keydown', function (e) {
+    if (view !== 'game' || locked) return;
+    var n = parseInt(e.key, 10);
+    if (n >= 1 && n <= opts.length) pick(n - 1);
+  });
+
+  $('backLink').addEventListener('click', function (e) { e.preventDefault(); location.hash = ''; });
+  window.addEventListener('hashchange', function () {
+    adminPage = location.hash === '#admin';
+    if (!db) return;
+    if (adminPage) openAdminPage();
+    else { draft = null; confirmId = null; updateChrome(); goHome(); }
+  });
+  document.body.classList.add('authview');
+  setAuthMode('login');
+  init();
+})();
+</script>
+
+</body></html>
