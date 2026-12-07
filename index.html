@@ -517,11 +517,72 @@ body.authview::before { content: ""; position: fixed; width: 90vmin; height: 90v
     }, function () {});
   }
 
-  function openAdminPage() {
+
+  /* ---------- Almacenamiento local (sin Claude): datos guardados en este navegador ---------- */
+  var ADMIN_HASH = 'd444b02f524d28104332f9a079ce721ae1f763157bb3f4cb75479566346059f1';
+  var LS = 'zgdx:';
+  var listeners = [];
+  function lsRead(col) { try { return JSON.parse(localStorage.getItem(LS + col) || '{}'); } catch (e) { return {}; } }
+  function lsWrite(col, o) { localStorage.setItem(LS + col, JSON.stringify(o)); listeners.forEach(function (f) { f(col); }); }
+  function isObj(x) { return x && typeof x === 'object' && !Array.isArray(x); }
+  function merge(a, b) {
+    var r = Object.assign({}, a);
+    for (var k in b) r[k] = (isObj(r[k]) && isObj(b[k])) ? merge(r[k], b[k]) : b[k];
+    return r;
+  }
+  function localDb() {
+    return {
+      doc: function (path) {
+        var p = path.split('/'), col = p[0], id = p[1];
+        return {
+          get: async function () { var d = lsRead(col)[id]; return { exists: d !== undefined, data: function () { return d; } }; },
+          set: async function (v) { var c = lsRead(col); c[id] = v; lsWrite(col, c); },
+          update: async function (v) { var c = lsRead(col); c[id] = merge(c[id] || {}, v); lsWrite(col, c); },
+          delete: async function () { var c = lsRead(col); delete c[id]; lsWrite(col, c); },
+          acquire: async function () { return { acquired: true }; }
+        };
+      },
+      collection: function (col) {
+        return {
+          onSnapshot: function (ok) {
+            function fire() {
+              var c = lsRead(col);
+              ok({ metadata: { fromCache: false }, docs: Object.keys(c).map(function (id) { return { id: id, data: function () { return c[id]; } }; }) });
+            }
+            listeners.push(function (n) { if (n === col) fire(); });
+            window.addEventListener('storage', function (e) { if (e.key === LS + col) fire(); });
+            fire();
+          }
+        };
+      }
+    };
+  }
+  async function sha(t) {
+    var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+    return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+  }
+  async function askAdmin() {
+    if (isAdmin) return true;
+    var pw = window.prompt('Contraseña de administrador:');
+    if (!pw) return false;
+    if ((await sha('zgdx:' + pw)) === ADMIN_HASH) { isAdmin = true; sset('zgdx-admin', ADMIN_HASH); return true; }
+    window.alert('Contraseña incorrecta.');
+    return false;
+  }
+  function seed() {
+    if (Object.keys(lsRead('quizzes')).length) return;
+    lsWrite('quizzes', { ejemplo: { title: 'Actividad de ejemplo', timeLimit: 20, pos: 1, updatedAt: Date.now(), questions: [
+      { q: '¿Cuánto es 7 × 8?', options: ['54', '56', '58', '64'], answer: 1, why: '7 × 8 = 56.' },
+      { q: '¿Cuál es la capital de Colombia?', options: ['Medellín', 'Cali', 'Bogotá'], answer: 2, why: 'Bogotá es la capital.' }
+    ] } });
+  }
+
+  async function openAdminPage() {
+    if (!isAdmin) await askAdmin();
     if (!isAdmin) {
       $('aTabs').hidden = true;
       $('adminBody').textContent = '';
-      $('adminBody').append(el('p', 'lead', 'Esta página es solo para administradores. Abre el enlace con la cuenta de Claude que administra ZGDX.'));
+      $('adminBody').append(el('p', 'lead', 'Esta página es solo para administradores. Pide la contraseña al administrador.'));
       showView('admin');
       return;
     }
@@ -538,16 +599,12 @@ body.authview::before { content: ""; position: fixed; width: 90vmin; height: 90v
       $('adminBody').textContent = '';
       $('adminBody').append(el('p', 'lead', 'Comprobando acceso…'));
     }
-    var cap = window.claude && window.claude.use;
-    if (!cap) { noDb('Abre esta página desde Claude para ver las actividades y guardar cuentas.'); return; }
-    try { userCap = await window.claude.use('user'); } catch (e) { userCap = null; }
-    try { db = await window.claude.use('db'); } catch (e) { db = null; }
-    if (userCap) {
-      try { isAdmin = await userCap.canEdit(); } catch (e) { isAdmin = false; }
-      try { canWrite = await userCap.can('data.write'); } catch (e) { canWrite = null; }
-    }
+    try { db = localDb(); seed(); } catch (e) { db = null; }
+    userCap = { id: async function () { return 'local'; } };
+    canWrite = true;
+    isAdmin = sget('zgdx-admin') === ADMIN_HASH;
     updateChrome();
-    if (!db) { noDb('Para ver las actividades y guardar cuentas, abre esta página con tu sesión de Claude.'); return; }
+    if (!db) { noDb('No se pudo iniciar el almacenamiento del navegador.'); return; }
     if (canWrite === false) {
       $('authTabs').hidden = true;
       $('authForm').hidden = true;
@@ -555,7 +612,7 @@ body.authview::before { content: ""; position: fixed; width: 90vmin; height: 90v
       banner('Tu acceso es de solo lectura: puedes jugar, pero tu puntaje no se guarda. Para tener cuenta, pide al administrador acceso de Colaborador.');
     }
     subscribe();
-    if (isAdmin) {
+    {
       db.collection('emails').onSnapshot(function (snap) {
         emails = {};
         snap.docs.forEach(function (d) { var m = (d.data() || {}).emails || {}; for (var k2 in m) emails[k2] = m[k2]; });
