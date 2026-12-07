@@ -202,23 +202,43 @@ label { font-weight: 800; font-size: .9rem; }
 .dot[data-c="yellow"] { background: var(--yellow); }
 .dot[data-c="green"] { background: var(--green); }
 
-/* Pantalla de entrada estilo tarjeta sobre fondo morado */
-body.authview { background: linear-gradient(135deg, #7a1fd6 0%, #5311b8 50%, #2c0a6e 100%); background-attachment: fixed; }
-body.authview::before { content: ""; position: fixed; width: 90vmin; height: 90vmin; right: -25vmin; top: -20vmin; border-radius: 50%; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.14), rgba(255,255,255,0) 70%); pointer-events: none; }
-#s-auth.start { align-items: center; justify-content: center; min-height: 82vh; text-align: center; gap: 28px; padding-top: 0; position: relative; }
-#s-auth .logo { font-size: clamp(3rem, 14vw, 5rem); font-weight: 800; color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.25); }
-#s-auth .authbox { width: 100%; max-width: 400px; background: #fff; color: #222; border-radius: 6px; padding: 16px; gap: 12px; text-align: left; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
-#s-auth .tabs { margin-bottom: 0; }
-#s-auth .tab { flex: 1; text-align: center; background: #eee; color: #555; border-radius: 6px; }
-#s-auth .tab.on { background: #333; color: #fff; border-color: #333; }
-#s-auth label { color: #333; text-align: left; }
-#s-auth .in { background: #fff; color: #222; border: 1px solid #ccc; border-radius: 4px; text-align: center; }
-#s-auth .in::placeholder { color: #777; }
-#s-auth .hint { color: #555; text-align: left; }
-#s-auth .err { color: #c62828; }
-#s-auth .btn { background: #333; color: #fff; border-radius: 4px; width: 100%; font-size: 1.1rem; padding: 12px; box-shadow: 0 4px 0 rgba(0,0,0,.45); }
-#s-auth .btn.ghost { background: #eee; color: #333; box-shadow: 0 3px 0 rgba(0,0,0,.2); }
-#s-auth .small { color: #666; text-align: center; }
+/* Pantalla de entrada: fondo vivo, logo con las 4 formas y tarjeta oscura */
+body.authview { background: radial-gradient(120% 80% at 50% 0%, #4a2bb8 0%, #2b1670 45%, #170d3f 100%); background-attachment: fixed; overflow-x: hidden; }
+.floaters { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.floaters i { position: absolute; width: var(--s); height: var(--s); left: var(--x); top: var(--y); opacity: .22; animation: drift var(--d) ease-in-out infinite alternate; }
+.floaters i svg { width: 100%; height: 100%; display: block; }
+.floaters i[data-c="red"] { color: var(--red); }
+.floaters i[data-c="blue"] { color: #5b8cff; }
+.floaters i[data-c="yellow"] { color: var(--yellow); }
+.floaters i[data-c="green"] { color: #3ccf6a; }
+@keyframes drift { from { transform: translateY(0) rotate(var(--r)); } to { transform: translateY(-26px) rotate(calc(var(--r) + 24deg)); } }
+body:not(.authview) .floaters { display: none; }
+#s-auth.start { align-items: center; justify-content: center; min-height: 88vh; text-align: center; gap: 22px; padding-top: 0; position: relative; z-index: 1; }
+#s-auth .hero { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+#s-auth .tiles { gap: 12px; }
+#s-auth .tile { width: 54px; height: 54px; border-radius: 14px; box-shadow: 0 5px 0 rgba(0,0,0,.3); animation: pop .6s cubic-bezier(.3,1.6,.5,1) both; }
+#s-auth .tile:nth-child(1) { transform: rotate(-8deg); animation-delay: .05s; }
+#s-auth .tile:nth-child(2) { transform: rotate(5deg) translateY(-6px); animation-delay: .15s; }
+#s-auth .tile:nth-child(3) { transform: rotate(-4deg); animation-delay: .25s; }
+#s-auth .tile:nth-child(4) { transform: rotate(9deg) translateY(-4px); animation-delay: .35s; }
+#s-auth .tile svg { width: 28px; height: 28px; }
+@keyframes pop { from { opacity: 0; scale: .3; } to { opacity: 1; scale: 1; } }
+#s-auth .logo { font-size: clamp(3.6rem, 18vw, 6.2rem); font-weight: 800; letter-spacing: .02em; color: #fff; text-shadow: 0 5px 0 rgba(0,0,0,.28), 0 0 40px rgba(255,210,63,.25); }
+#s-auth .tagline { color: var(--muted); font-weight: 800; font-size: 1.05rem; }
+#s-auth .tagline b { color: var(--accent); }
+#s-auth .authbox { width: 100%; max-width: 400px; background: rgba(43,31,102,.88); backdrop-filter: blur(6px); color: var(--fg); border: 2px solid rgba(255,255,255,.12); border-radius: 18px; padding: 18px; gap: 14px; text-align: left; box-shadow: 0 14px 40px rgba(0,0,0,.4); }
+#s-auth .tabs { margin-bottom: 0; background: rgba(0,0,0,.25); padding: 4px; border-radius: 999px; gap: 4px; flex-wrap: nowrap; }
+#s-auth .tab { flex: 1; text-align: center; background: transparent; color: var(--muted); border: 0; border-radius: 999px; padding: 9px 10px; }
+#s-auth .tab.on { background: var(--accent); color: var(--on-accent); }
+#s-auth label { color: var(--fg); text-align: left; }
+#s-auth .in { background: rgba(0,0,0,.28); color: var(--fg); border: 2px solid rgba(255,255,255,.14); border-radius: 12px; padding: 12px 14px; text-align: left; }
+#s-auth .in:focus { outline: none; border-color: var(--accent); }
+#s-auth .hint { color: var(--muted); text-align: left; }
+#s-auth .err { color: var(--bad); }
+#s-auth .btn { width: 100%; font-size: 1.3rem; padding: 13px; border-radius: 12px; margin-top: 4px; }
+#s-auth .btn.ghost { background: var(--surface-2); color: var(--fg); margin-top: 0; }
+#s-auth .small { color: var(--muted); text-align: center; }
+@media (prefers-reduced-motion: reduce) { .floaters i, #s-auth .tile { animation: none; } }
 @media (max-width: 420px) {
   .ans { font-size: .98rem; padding: 10px; gap: 8px; }
   .stat b { font-size: 1.4rem; }
@@ -228,6 +248,7 @@ body.authview::before { content: ""; position: fixed; width: 90vmin; height: 90v
 }
 </style>
 
+<div class="floaters" aria-hidden="true"><i data-c="red" style="--x:6%;--y:10%;--s:44px;--r:-12deg;--d:7s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 21H2z" fill="currentColor"/></svg></i><i data-c="blue" style="--x:84%;--y:8%;--s:56px;--r:20deg;--d:9s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12z" fill="currentColor"/></svg></i><i data-c="yellow" style="--x:10%;--y:70%;--s:60px;--r:10deg;--d:8s"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg></i><i data-c="green" style="--x:80%;--y:62%;--s:48px;--r:-8deg;--d:10s"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" fill="currentColor"/></svg></i><i data-c="red" style="--x:46%;--y:86%;--s:40px;--r:30deg;--d:11s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 21H2z" fill="currentColor"/></svg></i><i data-c="blue" style="--x:70%;--y:30%;--s:34px;--r:0deg;--d:12s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12z" fill="currentColor"/></svg></i><i data-c="yellow" style="--x:24%;--y:36%;--s:30px;--r:40deg;--d:9s"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg></i></div>
 <div class="app">
   <header id="top" class="top">
     <button id="brand" class="brand" type="button">ZGDX</button>
@@ -241,7 +262,11 @@ body.authview::before { content: ""; position: fixed; width: 90vmin; height: 90v
   <p id="banner" class="banner" role="status" hidden></p>
 
   <section id="s-auth" class="start">
-    <h1 class="logo">ZGDX</h1>
+    <div class="hero">
+      <div class="tiles" aria-hidden="true"><span class="tile" data-c="red"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 21H2z" fill="currentColor"/></svg></span><span class="tile" data-c="blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12z" fill="currentColor"/></svg></span><span class="tile" data-c="yellow"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg></span><span class="tile" data-c="green"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" fill="currentColor"/></svg></span></div>
+      <h1 class="logo">ZGDX</h1>
+      <p class="tagline">Responde rápido. <b>Sube al podio.</b></p>
+    </div>
     <div class="authbox">
       <div id="authTabs" class="tabs" role="tablist">
         <button id="tabLogin" class="tab on" type="button" role="tab" aria-selected="true">Entrar</button>
